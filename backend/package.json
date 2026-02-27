@@ -7,14 +7,17 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node seed/seed.js"
+    "seed": "node seed/seed.js",
+    "test:auth": "node tests/auth.e2e.js"
   },
   "dependencies": {
+    "axios": "^1.13.5",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
+    "mongodb-memory-server": "^8.13.0",
     "mongoose": "^8.3.4",
     "morgan": "^1.10.0",
     "nodemailer": "^6.9.13",

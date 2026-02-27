@@ -56,6 +56,11 @@ export default function AdminDashboard() {
   const [editRes, setEditRes] = useState(null);
   const [areas, setAreas] = useState([]);
   const [editUser, setEditUser] = useState(null);
+  const [capRows, setCapRows] = useState([]);
+  const [capSel, setCapSel] = useState([]);
+  const [capDefault, setCapDefault] = useState(20);
+  const [capDate, setCapDate] = useState('');
+  const [capValue, setCapValue] = useState('');
   const load = async () => {
     const r = await api.get('/api/admin/resources');
     setResources(r.data);
@@ -67,6 +72,10 @@ export default function AdminDashboard() {
     setDoctors(d.data);
   };
   useEffect(() => { load(); }, []);
+  const loadCapacity = async () => {
+    const r = await api.get('/api/admin/opd/capacity');
+    setCapRows(r.data);
+  };
   const createResource = async () => {
     await api.post('/api/admin/resources', form);
     setForm({ type: 'bed', subtype: '', status: 'available', quantity: 1 });
@@ -149,16 +158,86 @@ export default function AdminDashboard() {
       <Grid item xs={12}><Typography variant="h5">Admin Command Center</Typography></Grid>
       <Grid item xs={12}>
         <Card><CardContent>
-          <Tabs value={tab} onChange={(_e,v)=>setTab(v)}>
+          <Tabs
+            value={tab}
+            onChange={(_e,v)=>setTab(v)}
+            variant="scrollable"
+            scrollButtons
+            allowScrollButtonsMobile
+            sx={{ '.MuiTabs-scrollButtons': { '&.Mui-disabled': { opacity: 0.3 } } }}
+          >
             <Tab value="resources" label="Resources" />
             <Tab value="patients" label="Patients" />
             <Tab value="doctors" label="Doctors" />
             <Tab value="appointments" label="Appointments" />
             <Tab value="createDoctor" label="Create Doctor" />
             <Tab value="users" label="Users" />
+            <Tab value="capacity" label="OPD Capacity" />
           </Tabs>
         </CardContent></Card>
       </Grid>
+      {tab==='capacity' && (
+        <Grid item xs={12} md={10}>
+          <Card><CardContent>
+            <Typography variant="h6">OPD Capacity Planner</Typography>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center', margin: '8px 0' }}>
+              <Button size="small" onClick={loadCapacity}>Refresh</Button>
+              <TextField size="small" type="number" label="Default per-day" value={capDefault} onChange={e=>setCapDefault(Number(e.target.value)||0)} />
+              <Button size="small" variant="outlined" onClick={async ()=>{
+                try {
+                  if (capSel.length===0) return;
+                  await api.put('/api/admin/opd/capacity/default', { doctorIds: capSel, defaultDailyOpdCap: Number(capDefault)||0 });
+                  await loadCapacity();
+                  setToast({ open: true, msg: 'Default capacity updated', severity: 'success' });
+                } catch (e) {
+                  setToast({ open: true, msg: e?.response?.data?.error || 'Failed to update default', severity: 'error' });
+                }
+              }}>Set Default For Selected</Button>
+              <TextField size="small" type="date" label="Future date" InputLabelProps={{ shrink: true }} value={capDate} onChange={e=>setCapDate(e.target.value)} />
+              <TextField size="small" type="number" label="Cap" value={capValue} onChange={e=>setCapValue(e.target.value)} />
+              <Button size="small" variant="outlined" onClick={async ()=>{
+                try {
+                  if (!capDate || capSel.length===0) return;
+                  const plans = capSel.map(id => ({ doctorId: id, date: capDate, cap: Number(capValue)||0 }));
+                  await api.put('/api/admin/opd/capacity/plan', { plans });
+                  await loadCapacity();
+                  setToast({ open: true, msg: 'Capacity plan saved', severity: 'success' });
+                } catch (e) {
+                  setToast({ open: true, msg: e?.response?.data?.error || 'Failed to set plan', severity: 'error' });
+                }
+              }}>Apply Plan To Selected</Button>
+              <Typography variant="caption" color="text.secondary">Selected: {capSel.length}</Typography>
+            </div>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell></TableCell>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Department</TableCell>
+                  <TableCell>Today</TableCell>
+                  <TableCell>Default</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {capRows.map(r=>(
+                  <TableRow key={r.id}>
+                    <TableCell><input type="checkbox" checked={capSel.includes(r.id)} onChange={e=> setCapSel(list=> e.target.checked ? list.concat(r.id) : list.filter(x=>x!==r.id))} /></TableCell>
+                    <TableCell>{r.name}</TableCell>
+                    <TableCell>{r.department}</TableCell>
+                    <TableCell>
+                      <Chip size="small" color={(r.opdRemaining??0)>0 ? 'success' : 'default'} label={`${r.opdRemaining??0} / ${r.opdCap??'-'}`} />
+                    </TableCell>
+                    <TableCell>{r.defaultDailyOpdCap ?? 20}</TableCell>
+                  </TableRow>
+                ))}
+                {capRows.length===0 && (
+                  <TableRow><TableCell colSpan={5}><Typography color="text.secondary">No data yet. Click Refresh.</Typography></TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent></Card>
+        </Grid>
+      )}
       {tab==='resources' && (
       <Grid item xs={12} md={10}>
         <Card><CardContent>

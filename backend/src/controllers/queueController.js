@@ -126,9 +126,23 @@ export async function postResume(req, res) {
 
 export async function postTicket(req, res) {
   try {
-    const { doctorId, email, priority, name, age } = req.body;
-    if (!doctorId || !email) return res.status(400).json({ error: 'Missing fields' });
-    const ticket = await createTicket(doctorId, email, priority || 'normal', name, age);
+    const { doctorId, email, phone, countryCode, priority, name, age } =
+      req.body;
+    if (!doctorId)
+      return res.status(400).json({ error: "Missing doctorId" });
+    // Normalize phone: digits only
+    const normalizedPhone = phone ? String(phone).replace(/\D/g, "") : undefined;
+    const normalizedCountry =
+      countryCode && /^\+\d{1,3}$/.test(countryCode) ? countryCode : undefined;
+    const ticket = await createTicket(
+      doctorId,
+      email || undefined,
+      priority || "normal",
+      name,
+      age,
+      normalizedPhone,
+      normalizedCountry,
+    );
     try {
       const data = await computeMovingAverageETA(doctorId);
       emitQueueUpdate(doctorId, data);

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { listResources, createResource, updateResource, deleteResource, listAppointments, updateAppointmentStatus, deleteAppointment } from '../controllers/adminController.js';
+import { listResources, createResource, updateResource, deleteResource, listAppointments, updateAppointmentStatus, deleteAppointment, listOpdCapacity, setDefaultOpdCapacityBulk, setOpdCapacityPlanBulk } from '../controllers/adminController.js';
 import { createDoctorUser, resetPassword, listUsers, deleteUser, updateUserProfile, getUserProfile, updateDoctorByUser, updatePatientByUser } from '../controllers/adminUserController.js';
 import { listPatients, createPatient, updatePatient, deletePatient } from '../controllers/adminPatientController.js';
 
@@ -25,5 +25,9 @@ router.get('/patients', requireAuth, requireRole(['admin']), listPatients);
 router.post('/patients', requireAuth, requireRole(['admin']), createPatient);
 router.put('/patients/:patientId', requireAuth, requireRole(['admin']), updatePatient);
 router.delete('/patients/:patientId', requireAuth, requireRole(['admin']), deletePatient);
+// OPD capacity bulk management
+router.get('/opd/capacity', requireAuth, requireRole(['admin']), listOpdCapacity);
+router.put('/opd/capacity/default', requireAuth, requireRole(['admin']), setDefaultOpdCapacityBulk);
+router.put('/opd/capacity/plan', requireAuth, requireRole(['admin']), setOpdCapacityPlanBulk);
 
 export default router;
