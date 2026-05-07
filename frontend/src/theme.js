@@ -10,6 +10,11 @@ export function makeTheme(mode = 'light', module = 'patient') {
     admin: '#8fb996'
   }[module] || '#2563eb';
   return createTheme({
+    shape: { borderRadius: 14 },
+    typography: {
+      h5: { fontWeight: 600 },
+      button: { textTransform: 'none', fontWeight: 600 }
+    },
     palette: {
       mode,
       primary: { main: '#219ebc' },
@@ -17,16 +22,23 @@ export function makeTheme(mode = 'light', module = 'patient') {
       error: { main: '#ef4444' },
       warning: { main: '#ffb703' },
       info: { main: '#023047' },
-      background: isDark ? { default: '#0f172a', paper: 'rgba(30,41,59,0.5)' } : { default: '#8ecae6', paper: '#ffffff' },
+      background: isDark ? { default: '#0f172a', paper: 'rgba(30,41,59,0.5)' } : { default: '#e0f2f8', paper: '#ffffff' },
       text: isDark ? { primary: '#e2e8f0', secondary: '#94a3b8' } : { primary: '#333333', secondary: '#475569' }
     },
     components: {
+      MuiButton: {
+        defaultProps: { size: 'medium' }
+      },
+      MuiChip: {
+        defaultProps: { size: 'small', variant: 'filled' }
+      },
       MuiCard: {
         styleOverrides: {
           root: {
             backdropFilter: 'saturate(180%) blur(12px)',
             backgroundColor: isDark ? 'rgba(30,41,59,0.5)' : 'rgba(255,255,255,0.9)',
-            borderRadius: 12
+            borderRadius: 14,
+            border: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(2,48,71,0.06)'
           }
         }
       },
@@ -43,7 +55,7 @@ export function makeTheme(mode = 'light', module = 'patient') {
           root: {
             background: isDark
               ? 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(30,41,59,0.6))'
-              : 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(37,99,235,0.15))',
+              : 'linear-gradient(135deg, rgba(16,185,129,0.18), rgba(2,48,71,0.15))',
             backdropFilter: 'blur(8px)'
           }
         }

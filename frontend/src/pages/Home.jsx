@@ -163,30 +163,31 @@ export default function Home() {
       <Grid item xs={12}>
         <Card>
           <CardContent>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Typography variant="h6" gutterBottom>
+              Today’s Stats
+            </Typography>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <Chip
+                icon={<MonitorHeartIcon fontSize="small" />}
                 label={`On Duty · ${doctors.filter((d) => d.available).length}`}
                 color="primary"
               />
               <Chip
+                icon={<Activity size={14} />}
                 label={`Emergencies · ${doctors.reduce((a, b) => a + (b.emergencyCount || 0), 0)}`}
                 color="error"
               />
               <Chip
+                icon={<LocalHotelIcon fontSize="small" />}
                 label={`Beds · ${pulse.availableBeds} available`}
                 color="info"
               />
-              <Chip label={`Avg Wait · ${pulse.avgWaitMin} min`} />
+              <Chip icon={<Timer size={14} />} label={`Avg Wait · ${pulse.avgWaitMin} min`} />
             </div>
-            <div style={{ marginTop: 8, padding: 8, borderRadius: 6, background: 'rgba(2,48,71,0.06)', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-              <span style={{ marginRight: 12, color: '#023047', fontWeight: 600 }}>OPD Available:</span>
-              <span style={{ display: 'inline-block', animation: 'ticker 22s linear infinite' }}>
-                {(doctors.filter(d => (d.opdRemaining ?? 0) > 0).map(d => `${d.name} (${d.opdRemaining})`).join(' • ')) || 'No OPD available right now'}
-              </span>
+            <div style={{ marginTop: 8, padding: 10, borderRadius: 8, border: '1px solid rgba(2,48,71,0.15)', background: 'rgba(2,48,71,0.06)', overflow: 'auto', whiteSpace: 'nowrap' }}>
+              <strong style={{ marginRight: 8 }}>OPD Available:</strong>
+              {(doctors.filter(d => (d.opdRemaining ?? 0) > 0).map(d => `${d.name} (${d.opdRemaining})`).join(' • ')) || 'No OPD available right now'}
             </div>
-            <style>
-              {`@keyframes ticker { 0%{ transform: translateX(0)} 100%{ transform: translateX(-50%) } }`}
-            </style>
           </CardContent>
         </Card>
       </Grid>
